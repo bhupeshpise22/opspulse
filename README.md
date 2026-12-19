@@ -122,14 +122,21 @@ npm test
 
 ## 7. Screenshots & Demonstration
 
-> **TODO before submitting:** Replace these placeholders with real screenshots saved in `docs/screenshots/` and your 60–90s Loom / demo video link.
+- **Live Demo:** https://opspulse-cyan.vercel.app *(Demo login: `bhupesh@opspulse.dev` / `Password123!` — or click **Auto-fill**)*
+- **API Health:** https://opspulse-api-silk.vercel.app/api/health
+- **Demo Video:** `<ADD_DEMO_VIDEO_LINK>` *(optional 60–90s walkthrough)*
 
-- **Demo Video:** `<ADD_DEMO_VIDEO_LINK>`
-- **Live Demo (optional):** `<ADD_DEPLOYED_URL>`
-- `![Dashboard](docs/screenshots/dashboard.png)`
-- `![Incidents List](docs/screenshots/incidents.png)`
-- `![Incident Detail Timeline](docs/screenshots/incident-detail.png)`
-- `![Services Catalog](docs/screenshots/services.png)`
+### Operations Overview (Dashboard)
+![Dashboard](docs/screenshots/dashboard.png)
+
+### Incidents List (Search, Multi-Filter & Pagination)
+![Incidents List](docs/screenshots/incidents.jpg)
+
+### Incident Detail Timeline & Postmortem Workflow
+![Incident Detail Timeline](docs/screenshots/incident-detail.png)
+
+### Service Catalog (Auto-Synced Health Status)
+![Services Catalog](docs/screenshots/services.png)
 
 ---
 
