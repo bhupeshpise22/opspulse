@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   ChevronLeft,
   ChevronRight,
+  Download,
   Plus,
   Search,
   X,
@@ -148,6 +149,50 @@ export function IncidentsPage() {
     }
   };
 
+  const handleExportCsv = () => {
+    if (incidents.length === 0) return;
+
+    const escapeCsvCell = (value) => {
+      const str = value == null ? '' : String(value);
+      return /[",\r\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+    };
+
+    const headers = [
+      'incidentCode',
+      'title',
+      'service',
+      'severity',
+      'status',
+      'assignee',
+      'createdAt',
+    ];
+
+    const rows = incidents.map((inc) => [
+      inc.incidentCode,
+      inc.title,
+      inc.service?.name || '',
+      inc.severity,
+      inc.status,
+      inc.assignedTo?.name || 'Unassigned',
+      inc.createdAt ? new Date(inc.createdAt).toISOString() : '',
+    ]);
+
+    const csv = [headers, ...rows]
+      .map((row) => row.map(escapeCsvCell).join(','))
+      .join('\r\n');
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `opspulse-incidents-page-${pagination.page}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    toast.success(`Exported ${incidents.length} incident(s) to CSV`);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -157,15 +202,26 @@ export function IncidentsPage() {
             Track, triage, investigate, and resolve operational incidents.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={openCreateModal}
-          disabled={services.length === 0}
-          className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <Plus className="h-4 w-4" />
-          Report Incident
-        </button>
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={loading || incidents.length === 0}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Download className="h-4 w-4" />
+            Export CSV
+          </button>
+          <button
+            type="button"
+            onClick={openCreateModal}
+            disabled={services.length === 0}
+            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Plus className="h-4 w-4" />
+            Report Incident
+          </button>
+        </div>
       </div>
 
       {/* Filters toolbar */}
