@@ -15,7 +15,7 @@ const app = express();
 
 app.use(helmet());
 
-const allowedOrigins = env.clientOrigin
+export const allowedOrigins = env.clientOrigin
   .split(',')
   .map((o) => o.trim().replace(/\/+$/, ''))
   .filter(Boolean);
