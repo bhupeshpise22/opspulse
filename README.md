@@ -123,6 +123,7 @@ npm test
 ## 7. Screenshots & Demonstration
 
 - **Live Demo:** https://opspulse-cyan.vercel.app *(Demo login: `bhupesh@opspulse.dev` / `Password123!` — or click **Auto-fill**)*
+- **Demo Video:** https://drive.google.com/file/d/1kNkuhyOYiPtgdPFwYi0JaWDu0ikUGI9Y/view?usp=drive_link
 - **API Health:** https://opspulse-api-silk.vercel.app/api/health
 
 ### Operations Overview (Dashboard)
