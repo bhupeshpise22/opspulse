@@ -17,14 +17,15 @@ app.use(helmet());
 
 const allowedOrigins = env.clientOrigin
   .split(',')
-  .map((o) => o.trim())
+  .map((o) => o.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
 app.use(
   cors({
     origin(origin, callback) {
+      const normalized = origin ? origin.replace(/\/+$/, '') : '';
       // Allow non-browser clients (Postman, curl, Supertest) and configured origins.
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (!origin || allowedOrigins.includes(normalized)) {
         return callback(null, true);
       }
       return callback(new Error(`Origin ${origin} not allowed by CORS`));
@@ -38,6 +39,14 @@ app.use(express.json({ limit: '1mb' }));
 if (env.nodeEnv === 'development') {
   app.use(morgan('dev'));
 }
+
+app.get('/', (_req, res) => {
+  res.json({
+    success: true,
+    service: 'opspulse-api',
+    health: '/api/health',
+  });
+});
 
 app.get('/api/health', (_req, res) => {
   const dbStates = ['disconnected', 'connected', 'connecting', 'disconnecting'];
