@@ -185,4 +185,118 @@ describe('OpsPulse API Integration Tests', () => {
     expect(dashRes.body.data.kpis.activeIncidents).toBe(0);
     expect(dashRes.body.data.trend.length).toBe(14);
   });
+
+  it('reopening a resolved incident clears resolvedAt and logs status_change', async () => {
+    const svc = await request(app)
+      .post('/api/services')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'Auth Gateway', ownerTeam: 'Platform' });
+    const inc = await request(app)
+      .post('/api/incidents')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        title: 'Token timeout regression',
+        description: 'Refresh endpoint returned intermittent 504 gateway timeouts.',
+        service: svc.body.data.service._id,
+        severity: 'SEV2',
+      });
+
+    await request(app)
+      .patch(`/api/incidents/${inc.body.data.incident._id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ status: 'resolved', resolutionSummary: 'Rolled back config.' });
+
+    const reopenRes = await request(app)
+      .patch(`/api/incidents/${inc.body.data.incident._id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ status: 'investigating', statusNote: 'Regression observed again.' });
+
+    expect(reopenRes.status).toBe(200);
+    expect(reopenRes.body.data.incident.resolvedAt).toBeNull();
+    expect(reopenRes.body.data.incident.service.status).toBe('degraded');
+
+    const detail = await request(app)
+      .get(`/api/incidents/${inc.body.data.incident._id}`)
+      .set('Authorization', `Bearer ${token}`);
+    const lastUpdate = detail.body.data.updates.at(-1);
+    expect(lastUpdate.type).toBe('status_change');
+    expect(lastUpdate.previousStatus).toBe('resolved');
+    expect(lastUpdate.newStatus).toBe('investigating');
+  });
+
+  it('returns 404 when updating or deleting a non-existent valid ObjectId', async () => {
+    const missingId = '507f1f77bcf86cd799439011';
+    const patchRes = await request(app)
+      .patch(`/api/incidents/${missingId}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ severity: 'SEV4' });
+    const delRes = await request(app)
+      .delete(`/api/incidents/${missingId}`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(patchRes.status).toBe(404);
+    expect(delRes.status).toBe(404);
+  });
+
+  it('paginates incidents accurately with page and limit parameters', async () => {
+    const svc = await request(app)
+      .post('/api/services')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'Worker API', ownerTeam: 'Infra' });
+
+    for (let i = 1; i <= 3; i += 1) {
+      await request(app)
+        .post('/api/incidents')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          title: `Worker queue spike #${i}`,
+          description: `Simulated backlog threshold alert number ${i} for testing.`,
+          service: svc.body.data.service._id,
+          severity: 'SEV3',
+        });
+    }
+
+    const pageRes = await request(app)
+      .get('/api/incidents?page=1&limit=2')
+      .set('Authorization', `Bearer ${token}`);
+    expect(pageRes.status).toBe(200);
+    expect(pageRes.body.data.incidents.length).toBe(2);
+    expect(pageRes.body.data.pagination).toEqual({
+      page: 1,
+      limit: 2,
+      total: 3,
+      totalPages: 2,
+    });
+  });
+
+  it('re-syncs service health when exiting manual maintenance mode', async () => {
+    const svc = await request(app)
+      .post('/api/services')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'Search Index', ownerTeam: 'Data', status: 'maintenance' });
+    const serviceId = svc.body.data.service._id;
+
+    await request(app)
+      .post('/api/incidents')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        title: 'Search cluster shard unavailable',
+        description: 'Primary shard unreachable during scheduled maintenance window.',
+        service: serviceId,
+        severity: 'SEV1',
+      });
+
+    // While in maintenance, status stays locked as maintenance.
+    const lockedRes = await request(app)
+      .get(`/api/services/${serviceId}`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(lockedRes.body.data.service.status).toBe('maintenance');
+
+    // Exiting maintenance automatically reflects the active SEV1 outage.
+    const exitRes = await request(app)
+      .patch(`/api/services/${serviceId}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ status: 'operational' });
+    expect(exitRes.status).toBe(200);
+    expect(exitRes.body.data.service.status).toBe('outage');
+  });
 });
