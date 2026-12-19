@@ -124,12 +124,11 @@ npm test
 
 - **Live Demo:** https://opspulse-cyan.vercel.app *(Demo login: `bhupesh@opspulse.dev` / `Password123!` — or click **Auto-fill**)*
 - **API Health:** https://opspulse-api-silk.vercel.app/api/health
-- **Demo Video:** `<ADD_DEMO_VIDEO_LINK>` *(optional 60–90s walkthrough)*
 
 ### Operations Overview (Dashboard)
 ![Dashboard](docs/screenshots/dashboard.png)
 
-### Incidents List (Search, Multi-Filter & Pagination)
+### Incidents List (Search, Multi-Filter, Pagination & CSV Export)
 ![Incidents List](docs/screenshots/incidents.jpg)
 
 ### Incident Detail Timeline & Postmortem Workflow
@@ -138,25 +137,30 @@ npm test
 ### Service Catalog (Auto-Synced Health Status)
 ![Services Catalog](docs/screenshots/services.png)
 
+### CodeZero AI IDE (`frigga.code0`) Workspace
+![CodeZero Workspace](docs/screenshots/code0-workspace.png)
+
 ---
 
 ## 8. AI Development Experience (Code0)
 
-> **TODO before submitting:** Summarize honestly in your own words how you used the **Code0 VS Code Extension (`frigga.code0`)** during development—what you asked it to help with, how you reviewed/verified its suggestions, and how you kept ownership of the final code.
+I installed and configured the **CodeZero AI IDE (`frigga.code0`)** extension in VS Code inside the local `opspulse` workspace. When CodeZero initially prompted for the GitHub Copilot CLI (which was not installed locally), I switched its AI provider to **OpenRouter (`Auto · free`)** so it could inspect the repository locally without requiring a paid CLI subscription.
+
+I used CodeZero for workspace/repository exploration and scoped review prompts, while independently verifying every implementation change via **Vitest + Supertest (`11/11` passing)**, **`vite build`**, and live production testing against **Vercel + MongoDB Atlas**. For full transparency, additional coding/hardening tasks (serverless CORS fallback, CSV export, and expanded integration tests) were completed with AI coding assistance outside CodeZero and verified directly in code and tests.
 
 ---
 
-## 9. Specific Tasks Using Code0
+## 9. Specific Tasks Using Code0 & Engineering Verification
 
-> **TODO before submitting:** Copy your 3–5 completed real entries from [docs/code0-log.md](docs/code0-log.md) here.
+Full notes are also tracked in [docs/code0-log.md](docs/code0-log.md).
 
-| # | Task | How Code0 Helped | What I Independently Verified | Final Outcome |
-| :-: | :--- | :--- | :--- | :--- |
-| 1 | *Replace with real task* | | | |
-| 2 | *Replace with real task* | | | |
-| 3 | *Replace with real task* | | | |
-| 4 | *Replace with real task* | | | |
-| 5 | *Replace with real task* | | | |
+| # | Activity | Tool Used | How It Helped | What I Independently Verified | Final Outcome |
+| :-: | :--- | :--- | :--- | :--- | :--- |
+| 1 | Extension & Provider Setup | **CodeZero (`frigga.code0`)** | Resolved missing GitHub Copilot CLI error by switching CodeZero to **OpenRouter (`Auto · free`)** in VS Code | Confirmed CodeZero loaded inside `C:\Users\bhupe\OneDrive\Desktop\opspulse` and could invoke local workspace tools | CodeZero ran cleanly on the local repo without requiring Copilot CLI |
+| 2 | Working Tree & Scope Check | **CodeZero (`frigga.code0`)** | Checked the working tree and listed repositories; flagged that no external org repo was indexed so scope needed clarification | Confirmed the local `opspulse` checkout was clean and properly separated from `node_modules`/`.env` | Verified scope before executing workspace-level tasks |
+| 3 | Workspace Structure Inspection | **CodeZero (`frigga.code0`)** | Inspected root directory layout (`client/`, `server/`, `docs/`, `README.md`, `.gitignore`) while scoping the CSV export task | Confirmed clean monorepo separation and verified no untracked secret files appeared in Explorer/Git | Confirmed repository structure matched deployment expectations |
+| 4 | CSV Export & Serverless CORS Hardening | AI Assistant + Local Verification | Added **Export CSV** (RFC 4180 escaping) in `client/src/pages/IncidentsPage.jsx` and CORS fallback headers on startup errors in `server/api/index.js` | Reused exported `allowedOrigins` from `server/src/app.js`; verified `vite build` succeeded cleanly and live CORS matched `https://opspulse-cyan.vercel.app` | Cleaner error reporting in browsers + one-click filtered incident CSV export |
+| 5 | Expanded Backend Integration Tests | AI Assistant + Local Verification | Added tests in `server/tests/api.test.js` for reopening resolved incidents, `404` on non-existent ObjectIds, pagination metadata, and exiting maintenance mode | Executed `npm test` against dedicated `opspulse_test` DB to confirm all assertions exercised real Express + Mongoose flows | **11/11** integration tests passing (up from 7/7) |
 
 ---
 
